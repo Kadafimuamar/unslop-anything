@@ -235,6 +235,17 @@ test("record reads router calls without picking up ordinary push and replace cal
   ].join("\n");
   assert.deepStrictEqual(values(casts, "page.tsx"), ["link /a", "link /b", "link /c", "link /e", "link /f", "link /login", "link /pricing"]);
 
+  // Next.js middleware: NextResponse.redirect(new URL(path, base)) (issue #1805); a variable,
+  // a concatenation and another object's redirect keep saving nothing
+  const middleware = [
+    'return NextResponse.redirect(new URL("/login", request.url));',
+    "return NextResponse.redirect(new URL('/account', req.nextUrl));",
+    'return NextResponse.redirect(new URL(next, request.url));',
+    'return NextResponse.redirect(new URL("/account/" + id, request.url));',
+    'res.redirect("/x");',
+  ].join("\n");
+  assert.deepStrictEqual(values(middleware, "middleware.ts"), ["link /account", "link /login"]);
+
   // Flutter's Navigator and go_router (issue #1354)
   const dart = [
     "Navigator.pushNamed(context, '/settings');",
